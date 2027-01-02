@@ -1,0 +1,101 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'isXander'
+        url = 'https://maven.isxander.dev/releases'
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases'
+    }
+    maven {
+        name = 'Hypixel'
+        url = 'https://repo.hypixel.net/repository/Hypixel/'
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "kuudrasuite-test"
+        enableGameTests = false
+        enableClientGameTests = true
+    }
+}
+
+loom {
+    runs {
+        client {
+            client()
+            configName = 'KuudraSuite Client'
+        }
+    }
+}
+
+// -Ppart=1 and -Ppart=2 each run half of the game test in a folder of their own, so both can run at the same time.
+if (project.hasProperty('part')) {
+    loom.runs.named('clientGameTest') {
+        runDir = "build/run/part${project.property('part')}"
+        vmArg "-Dkuudrasuite.part=${project.property('part')}"
+        vmArg '-Xmx2G'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    implementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
+    implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+    // Hypixel Mod API: compile against the core library, run with the official Fabric mod.
+    compileOnly "net.hypixel:mod-api:${project.hypixel_mod_api_version}"
+    runtimeOnly "maven.modrinth:hypixel-mod-api:${project.hypixel_mod_api_fabric_version}"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.13.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.13.4"
+}
+
+test {
+    useJUnitPlatform()
+}
+
+processResources {
+    def version = project.version
+    inputs.property 'version', version
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = 'UTF-8'
+    it.options.compilerArgs.addAll(['-Xlint:all', '-Xlint:-processing', '-Xlint:-serial'])
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}

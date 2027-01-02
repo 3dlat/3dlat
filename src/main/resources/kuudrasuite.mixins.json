@@ -1,0 +1,16 @@
+{
+    "required": true,
+    "package": "com.kuudrasuite.mixin",
+    "compatibilityLevel": "JAVA_25",
+    "client": [
+        "ClientPacketListenerMixin",
+        "EntityRenderDispatcherMixin",
+        "LivingEntityRendererMixin",
+        "ModelMixin",
+        "SkinTextureDownloaderInvoker",
+        "SquidModelMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 0
+    }
+}

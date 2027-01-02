@@ -44,3 +44,13 @@ The names of who pulled with rend, and your own rend numbers, need the IQ mod. E
 - Some options send chat messages by themselves: Auto Reply, the Last Breath party message and the run summary party message. All of them are off until you turn them on, and Safe Mode blocks them all. Automatic messages may be against a server's rules.
 - Your runs, notes and settings stay in the `config` folder on your computer.
 - Adding a skin by player name asks Mojang for that skin.
+
+## Source code
+
+The code is here so that anyone can check what the mod does. To build it yourself you need Java 25:
+
+```
+./gradlew build
+```
+
+The mod file is then in `build/libs`. All rights reserved: please do not publish copies or changed versions.
